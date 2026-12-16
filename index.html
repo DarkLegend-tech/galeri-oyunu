@@ -1,0 +1,2525 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Araba Galerisi Tycoon</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ==========================================================================
+           STYLE.CSS - Mobil Dikey (Portrait) Çizgi Film & Modern Tycoon Arayüzü
+           ========================================================================== */
+        :root {
+            --bg-main: #f0f4f8;
+            --bg-card: #ffffff;
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --secondary: #f59e0b;
+            --secondary-dark: #d97706;
+            --success: #10b981;
+            --success-dark: #059669;
+            --danger: #ef4444;
+            --danger-dark: #dc2626;
+            --purple: #8b5cf6;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-btn: 0 4px 0 rgba(0,0,0,0.18);
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Fredoka', 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Mobil Ekran Konteyneri */
+        #app-container {
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            max-height: 920px;
+            background-color: var(--bg-main);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0,0,0,0.5);
+        }
+
+        /* Üst Bilgi Barı */
+        #top-bar {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: white;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 20;
+            border-bottom: 3px solid #0f172a;
+        }
+
+        .top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-pill {
+            background: rgba(15, 23, 42, 0.7);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 50px;
+            padding: 6px 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 15px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .stat-pill.money { color: #34d399; border-color: rgba(52, 211, 153, 0.3); }
+        .stat-pill.gems { color: #38bdf8; border-color: rgba(56, 189, 248, 0.3); }
+
+        .level-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 6px 12px;
+            border-radius: 14px;
+        }
+
+        .level-badge {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-size: 13px;
+            white-space: nowrap;
+            box-shadow: 0 2px 0 #92400e;
+        }
+
+        .xp-bar-bg {
+            flex: 1;
+            height: 12px;
+            background: #0f172a;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .xp-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .xp-text {
+            font-size: 11px;
+            color: #cbd5e1;
+            min-width: 65px;
+            text-align: right;
+        }
+
+        /* Ana İçerik Alanı */
+        #main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px;
+            padding-bottom: 90px;
+            scroll-behavior: smooth;
+        }
+
+        #main-content::-webkit-scrollbar {
+            width: 5px;
+        }
+        #main-content::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Kartlar */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow-md);
+            border: 2px solid var(--border-color);
+            transition: transform 0.15s ease;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        /* Görsel Vitrin Park Slotları */
+        .showroom-bay {
+            background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+            border: 2px solid #cbd5e1;
+            border-radius: var(--radius-lg);
+            padding: 12px;
+            margin-bottom: 14px;
+            position: relative;
+            box-shadow: var(--shadow-md);
+        }
+
+        .showroom-bay.status-on_sale {
+            background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+            border-color: #f59e0b;
+        }
+
+        .showroom-bay.status-workshop {
+            background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+            border-color: #60a5fa;
+        }
+
+        .showroom-bay.status-sold {
+            background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+            border-color: #10b981;
+            text-align: center;
+            padding: 24px 14px;
+        }
+
+        .showroom-bay.empty-bay {
+            background: repeating-linear-gradient(
+                -45deg,
+                #f8fafc,
+                #f8fafc 12px,
+                #f1f5f9 12px,
+                #f1f5f9 24px
+            );
+            border: 2px dashed #94a3b8;
+            text-align: center;
+            padding: 20px 14px;
+        }
+
+        .bay-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .bay-number {
+            background: #1e293b;
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 8px;
+        }
+
+        .bay-status-pill {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 8px;
+            text-transform: uppercase;
+        }
+        .pill-idle { background: #e2e8f0; color: #475569; }
+        .pill-on_sale { background: #f59e0b; color: white; }
+        .pill-workshop { background: #3b82f6; color: white; }
+        .pill-sold { background: #10b981; color: white; }
+
+        .price-hanging-tag {
+            background: #10b981;
+            color: white;
+            font-weight: 800;
+            font-size: 15px;
+            padding: 4px 12px;
+            border-radius: 10px;
+            box-shadow: 0 3px 0 #059669;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Araba Görsel / SVG Sahnesi */
+        .car-visual-box {
+            width: 100%;
+            height: 120px;
+            background: radial-gradient(circle at center, #ffffff 35%, #f1f5f9 100%);
+            border-radius: var(--radius-md);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            margin-bottom: 10px;
+            overflow: hidden;
+            border: 2px solid #cbd5e1;
+        }
+
+        .car-visual-box.showroom {
+            background: radial-gradient(circle at center, #ffffff 45%, #fef3c7 100%);
+            border-color: #f59e0b;
+        }
+
+        .car-photo-img {
+            max-width: 92%;
+            max-height: 108px;
+            object-fit: contain;
+            mix-blend-mode: multiply;
+            transition: transform 0.25s ease, filter 0.25s ease;
+        }
+
+        .car-badge-class {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: white;
+            z-index: 2;
+        }
+
+        .class-ekonomik { background: #64748b; }
+        .class-aile { background: #10b981; }
+        .class-suv { background: #f59e0b; }
+        .class-spor { background: #ef4444; }
+        .class-luks { background: #8b5cf6; }
+
+        .car-badge-rarity {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(15,23,42,0.75);
+            color: #fbbf24;
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            z-index: 2;
+        }
+
+        .car-shine-badge {
+            position: absolute;
+            bottom: 6px;
+            right: 8px;
+            background: rgba(255,255,255,0.9);
+            border: 1px solid #fcd34d;
+            color: #d97706;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 6px;
+            z-index: 2;
+        }
+
+        /* Müşteri Karakteri & Konuşma Balonu */
+        .customer-scene {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #ffffff;
+            border: 2px solid #f59e0b;
+            border-radius: 16px;
+            padding: 10px 12px;
+            margin-top: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+            animation: pulseBorder 1.8s infinite;
+        }
+
+        .customer-avatar {
+            font-size: 38px;
+            background: #fef3c7;
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #f59e0b;
+            flex-shrink: 0;
+        }
+
+        .speech-bubble {
+            position: relative;
+            background: #fffbeb;
+            border: 1.5px solid #fcd34d;
+            border-radius: 12px;
+            padding: 7px 10px;
+            flex: 1;
+        }
+
+        @keyframes pulseBorder {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.018); }
+            100% { transform: scale(1); }
+        }
+
+        /* Durum Çubukları */
+        .condition-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .cond-item {
+            background: rgba(255,255,255,0.85);
+            padding: 6px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .cond-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .cond-val {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* Büyük Dokunmatik Butonlar */
+        .btn {
+            border: none;
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.1s ease;
+            box-shadow: var(--shadow-btn);
+            width: 100%;
+            min-height: 48px;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .btn-primary { background: var(--primary); box-shadow: 0 4px 0 var(--primary-dark); }
+        .btn-success { background: var(--success); box-shadow: 0 4px 0 var(--success-dark); }
+        .btn-warning { background: var(--secondary); box-shadow: 0 4px 0 var(--secondary-dark); }
+        .btn-danger { background: var(--danger); box-shadow: 0 4px 0 var(--danger-dark); }
+        .btn-purple { background: var(--purple); box-shadow: 0 4px 0 #6d28d9; }
+        .btn-sm { padding: 8px 12px; font-size: 13px; min-height: 38px; border-radius: 10px; }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        /* İlerleme Çubuğu (Atölye) */
+        .progress-wrapper {
+            background: #e2e8f0;
+            border-radius: 12px;
+            height: 22px;
+            overflow: hidden;
+            position: relative;
+            margin: 8px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+            transition: width 0.25s linear;
+        }
+
+        /* Alt Navigasyon Barı */
+        #bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 76px;
+            background: #ffffff;
+            border-top: 2px solid var(--border-color);
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            padding: 6px 4px;
+            z-index: 30;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.06);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-family: 'Fredoka', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            gap: 3px;
+            position: relative;
+            transition: all 0.15s;
+        }
+
+        .nav-item .nav-icon {
+            font-size: 22px;
+            transition: transform 0.15s;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .nav-item.active .nav-icon {
+            transform: scale(1.15);
+        }
+
+        .nav-badge {
+            position: absolute;
+            top: 4px;
+            right: 8px;
+            background: var(--danger);
+            color: white;
+            font-size: 10px;
+            font-weight: 700;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+            border: 2px solid white;
+        }
+
+        /* Modallar */
+        .modal-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 100;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            width: 100%;
+            max-width: 420px;
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        /* Satış Kâr/Zarar Büyük Animasyonu */
+        .floating-sale-banner {
+            position: fixed;
+            left: 50%;
+            top: 42%;
+            transform: translate(-50%, -50%);
+            background: #1e293b;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 22px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.45);
+            pointer-events: none;
+            z-index: 999;
+            border: 3px solid #10b981;
+            animation: salePopFloat 2.1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .floating-sale-banner.loss {
+            border-color: #ef4444;
+        }
+
+        @keyframes salePopFloat {
+            0% { transform: translate(-50%, -20%) scale(0.6); opacity: 0; }
+            18% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+            75% { transform: translate(-50%, -65%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -110%) scale(0.95); opacity: 0; }
+        }
+
+        /* Bildirim Toast */
+        #toast-container {
+            position: absolute;
+            top: 95px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            z-index: 90;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .toast {
+            background: #1e293b;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+            animation: fadeInOut 2.5s forwards;
+            border-left: 5px solid var(--primary);
+        }
+
+        .toast.success { border-left-color: var(--success); }
+        .toast.warning { border-left-color: var(--secondary); }
+        .toast.danger { border-left-color: var(--danger); }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(-10px); }
+            15% { opacity: 1; transform: translateY(0); }
+            85% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-10px); }
+        }
+
+        /* Pazarlık Barı */
+        .patience-bar {
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        .patience-fill {
+            height: 100%;
+            background: #10b981;
+            transition: width 0.3s, background 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <!-- Üst Bilgi Barı -->
+    <header id="top-bar">
+        <div class="top-row">
+            <div class="stat-pill money">
+                <span>💵</span>
+                <span id="ui-money">0</span>
+            </div>
+            <div class="stat-pill gems">
+                <span>💎</span>
+                <span id="ui-gems">0</span>
+            </div>
+            <button id="btn-sound" class="stat-pill" style="flex:0 0 auto; cursor:pointer;" title="Ses Aç/Kapat">🔊</button>
+        </div>
+        <div class="level-container">
+            <span class="level-badge" id="ui-level">Sv. 1</span>
+            <div class="xp-bar-bg">
+                <div class="xp-bar-fill" id="ui-xp-bar"></div>
+            </div>
+            <span class="xp-text" id="ui-xp-text">0 / 100</span>
+        </div>
+    </header>
+
+    <!-- Bildirim Alanı -->
+    <div id="toast-container"></div>
+
+    <!-- Dinamik Sekme İçeriği -->
+    <main id="main-content"></main>
+
+    <!-- Alt Navigasyon -->
+    <nav id="bottom-nav">
+        <button class="nav-item active" data-tab="gallery">
+            <span class="nav-icon">🏢</span>
+            <span data-str="tab_gallery">Galeri</span>
+            <span class="nav-badge" id="badge-gallery" style="display:none;">0</span>
+        </button>
+        <button class="nav-item" data-tab="market">
+            <span class="nav-icon">🚗</span>
+            <span data-str="tab_market">Pazar</span>
+        </button>
+        <button class="nav-item" data-tab="workshop">
+            <span class="nav-icon">🔧</span>
+            <span data-str="tab_workshop">Atölye</span>
+            <span class="nav-badge" id="badge-workshop" style="display:none;">0</span>
+        </button>
+        <button class="nav-item" data-tab="staff">
+            <span class="nav-icon">👔</span>
+            <span data-str="tab_staff">Personel</span>
+        </button>
+        <button class="nav-item" data-tab="quests">
+            <span class="nav-icon">📋</span>
+            <span data-str="tab_quests">Görevler</span>
+            <span class="nav-badge" id="badge-quests" style="display:none;">0</span>
+        </button>
+        <button class="nav-item" data-tab="shop">
+            <span class="nav-icon">🏪</span>
+            <span data-str="tab_shop">Mağaza</span>
+        </button>
+    </nav>
+
+    <!-- Genel Modal -->
+    <div id="modal-overlay" class="modal-overlay">
+        <div id="modal-content" class="modal-box"></div>
+    </div>
+</div>
+
+<script type="module">
+/* ==========================================================================
+   1. STRINGS.JS - Çoklu Dil Altyapısı (Tüm Metinler Tek Merkezde)
+   ========================================================================== */
+const STRINGS = {
+    tr: {
+        app_title: "Araba Galerisi Tycoon",
+        tab_gallery: "Galeri",
+        tab_market: "Pazar",
+        tab_workshop: "Atölye",
+        tab_staff: "Personel",
+        tab_quests: "Görevler",
+        tab_shop: "Mağaza",
+        
+        // Genel
+        level_prefix: "Sv.",
+        money_symbol: "₺",
+        gems_symbol: "💎",
+        close: "Kapat",
+        buy: "Satın Al",
+        sell: "Sat",
+        upgrade: "Geliştir",
+        max_level: "MAKSİMUM",
+        not_enough_money: "Yeterli paran yok!",
+        not_enough_gems: "Yeterli elmasın yok!",
+        no_parking_slot: "Galeride boş park yeri yok! Yeni slot al veya araç sat.",
+        saved_game: "Oyun kaydedildi.",
+        go_to_market: "Oto Pazarına Git",
+
+        // Sınıflar
+        class_ekonomik: "Ekonomik",
+        class_aile: "Aile",
+        class_suv: "SUV",
+        class_spor: "Spor",
+        class_luks: "Lüks",
+
+        // Yakıt
+        fuel_benzin: "Benzin",
+        fuel_dizel: "Dizel",
+        fuel_hibrit: "Hibrit",
+        fuel_elektrik: "Elektrik",
+
+        // Galeri & Vitrin
+        gallery_title: "Galerim & Vitrin",
+        slot_label: "VİTRİN SLOTU",
+        empty_slot_title: "Boş Park Alanı",
+        empty_slot_hint: "Bu vitrine araç koymak için 2. El Oto Pazarından kelepir bir araç satın al!",
+        buy_slot: "Yeni Vitrin Slotu Aç",
+        put_on_sale: "Vitrine Çıkar",
+        remove_from_sale: "Vitrinden İndir",
+        status_idle: "HAZIRLANIYOR",
+        status_on_sale: "SATIŞTA",
+        status_workshop: "ATÖLYEDE",
+        status_sold: "SATILDI!",
+        est_value: "Piyasa Değeri",
+        purchase_cost: "Maliyet",
+        customer_tap_hint: "Pazarlık için dokun!",
+        negotiate: "Pazarlık",
+        send_to_workshop: "Atölyeye Gönder",
+        empty_gallery: "Galerinde henüz hiç araç yok. Oto Pazarından bütçene uygun bir araç alarak ticaret hayatına başla!",
+
+        // Pazar
+        market_title: "2. El Oto Pazarı",
+        market_refresh: "Pazar Yenileme",
+        refresh_now: "Hemen Yenile",
+        market_refreshed: "2. El Oto Pazarı yeni araçlarla yenilendi!",
+        expertise_unknown: "Ekspertiz: Gizli ❓",
+        expertise_known: "Ekspertiz: Açık ✅",
+        do_expertise: "Ekspertiz Yap",
+        seller_price: "Satıcı Fiyatı",
+        locked_class: "Galeri Sv. {lvl} Gerekli",
+
+        // Atölye
+        workshop_title: "Bakım & Modifiye Atölyesi",
+        repair_shop: "Mekanik Tamirhanesi",
+        paint_shop: "Boya & Kaporta",
+        detail_shop: "Detaylı Temizlik & Pasta",
+        shop_level: "Atölye Seviyesi",
+        working_on: "İşlem Sürüyor",
+        finish_now: "Hemen Bitir",
+        cond_mech: "Motor",
+        cond_paint: "Boya",
+        cond_detail: "Detay",
+        workshop_empty_title: "Atölyede Bekleyen Araç Yok",
+        workshop_empty_hint: "Araçların değerini %25-%45 artırmak için önce Oto Pazarından hasarlı araçlar alıp galerine getir.",
+        station_no_eligible: "Bu istasyonda işlem bekleyen hasarlı aracın yok.",
+
+        // Pazarlık & Satış Geri Bildirimi
+        nego_title: "Müşteri Pazarlığı",
+        nego_customer_budget: "Müşteri Bütçesi",
+        nego_fav_class: "Aradığı Sınıf",
+        nego_offer: "Müşteri Teklifi",
+        nego_patience: "Müşteri Sabrı",
+        nego_accept: "Teklifi Kabul Et",
+        nego_counter: "Karşı Teklif (+%12)",
+        nego_reject: "Teklifi Reddet",
+        nego_walked_away: "Müşteri fiyatı çok yüksek buldu ve sinirlenerek galeriden ayrıldı!",
+        sale_feedback_good: "🔥 İYİ SATIŞ!",
+        sale_feedback_mediocre: "👍 VASAT SATIŞ",
+        sale_feedback_loss: "📉 ZARARINA SATIŞ!",
+        sale_net_profit: "Net Kâr",
+        sale_net_loss: "Net Zarar",
+
+        // Personel
+        staff_title: "Galeri Ekibi",
+        hire: "İşe Al",
+        hired: "Çalışıyor",
+        staff_sales_name: "Satış Danışmanı",
+        staff_sales_desc: "Müşteri geliş hızını artırır ve çevrimdışı iken otomatik satış yapar.",
+        staff_mech_name: "Usta Tamirci",
+        staff_mech_desc: "Tamir, boya ve detay işlemlerini hızlandırır.",
+        staff_expert_name: "Baş Ekspert",
+        staff_expert_desc: "Pazardaki araçların gizli hasarlarını otomatik gösterir.",
+
+        // Görevler
+        quests_title: "Günlük & Ana Görevler",
+        daily_quests: "Günlük Görevler",
+        main_goals: "Kariyer Hedefleri",
+        claim_reward: "Ödülü Al",
+        completed: "Tamamlandı",
+
+        // Mağaza & İki Aşamalı Sıfırlama
+        shop_title: "Galeri Mağazası & Ayarlar",
+        offline_welcome: "Tekrar Hoş Geldin Patron!",
+        offline_desc: "Sen yokken satış ekibin galeriyi yönetmeye devam etti.",
+        offline_earned: "Toplam Kazanç",
+        offline_sold_count: "Satılan Araç",
+        reset_save: "Kayıtlı Oyunu Sıfırla",
+        reset_step1_title: "1. Adım: İlerleme Silinecek",
+        reset_step1_msg: "Tüm paran, araçların, atölye seviyelerin ve kariyer ilerlemen kalıcı olarak silinecek. Devam etmek istiyor musun?",
+        reset_step2_title: "2. Adım: Son Onay!",
+        reset_step2_msg: "Bu işlem geri alınamaz! Yeni bir galeri ile sıfırdan başlamayı onaylıyor musun?",
+        confirm_continue: "Devam Et",
+        confirm_final_yes: "Evet, Tamamen Sıfırla",
+        confirm_no: "Vazgeç"
+    }
+};
+
+let currentLang = 'tr';
+function t(key, params = {}) {
+    let text = STRINGS[currentLang]?.[key] || key;
+    for (const [k, v] of Object.entries(params)) {
+        text = text.replace(`{${k}}`, v);
+    }
+    return text;
+}
+
+/* ==========================================================================
+   2. DATA.JS - Oyun Dengesi, Kurgusal Araba Modelleri, Görsel Eşleşmeleri & Görevler
+   ========================================================================== */
+const GAME_CONFIG = {
+    SAVE_KEY: 'auto_gallery_tycoon_v1',
+    SAVE_VERSION: 2,
+    AUTO_SAVE_INTERVAL_MS: 10000,
+    MARKET_REFRESH_SEC: 60,
+    MARKET_CAR_COUNT: 5,
+    START_MONEY: 30000,
+    START_GEMS: 25,
+    START_SLOTS: 3,
+    MAX_SLOTS: 12,
+    SLOT_BASE_COST: 22000,
+    SLOT_COST_MULT: 1.65,
+    OFFLINE_MAX_HOURS: 8,
+    XP_BASE: 100,
+    XP_MULT: 1.40,
+    
+    CLASS_UNLOCK_LEVELS: {
+        ekonomik: 1,
+        aile: 2,
+        suv: 3,
+        spor: 4,
+        luks: 5
+    },
+
+    WORKSHOP: {
+        repair: { baseTime: 12, baseCostMult: 0.06, upgradeBaseCost: 12000 },
+        paint:  { baseTime: 15, baseCostMult: 0.05, upgradeBaseCost: 15000 },
+        detail: { baseTime: 10, baseCostMult: 0.03, upgradeBaseCost: 10000 }
+    },
+
+    STAFF: [
+        { id: 'sales', icon: '🤵', baseCost: 18000, salaryPerMin: 450, maxLevel: 5 },
+        { id: 'mech',  icon: '👨‍🔧', baseCost: 22000, salaryPerMin: 550, maxLevel: 5 },
+        { id: 'expert',icon: '🕵️', baseCost: 30000, salaryPerMin: 700, maxLevel: 3 }
+    ],
+
+    CUSTOMER_NAMES: [
+        "Ahmet Y.", "Zeynep K.", "Mehmet D.", "Elif S.", "Caner T.",
+        "Selin A.", "Burak M.", "Deniz Ö.", "Emre Ç.", "Ayşe B.",
+        "Murat G.", "Ece V.", "Kaan R.", "Gizem L.", "Volkan H."
+    ],
+
+    CUSTOMER_EMOJIS: ["🧔", "👩", "👨", "👱‍♀️", "🧑", "👴", "👩‍🦱", "🧔‍♂️"]
+};
+
+// Kurgusal Markalar & Modeller + Eşleştirilmiş Görseller
+const CAR_MODELS = [
+    // EKONOMİK (Seviye 1)
+    { id: 1,  brand: "Marlin", model: "Kıvrak 1.3",    carClass: "ekonomik", basePrice: 21000,  fuel: "benzin",   rarity: 1, bodyType: "hatch", rimStyle: "alloy",   stripe: false, defaultColor: "Güneş Sarısı",   img: "48386.jpg" },
+    { id: 2,  brand: "Marlin", model: "Çevik 1.0",     carClass: "ekonomik", basePrice: 17500,  fuel: "benzin",   rarity: 1, bodyType: "hatch", rimStyle: "steel",   stripe: false, defaultColor: "Gün Batımı",     img: "48387.jpg" },
+    { id: 3,  brand: "Tuna",   model: "Mini",          carClass: "ekonomik", basePrice: 16000,  fuel: "benzin",   rarity: 1, bodyType: "hatch", rimStyle: "steel",   stripe: false, defaultColor: "Buz Mavisi",     img: "48388.jpg" },
+    { id: 4,  brand: "Pusula", model: "Şehirli",       carClass: "ekonomik", basePrice: 22500,  fuel: "hibrit",   rarity: 2, bodyType: "hatch", rimStyle: "alloy",   stripe: true,  defaultColor: "Gümüş Gri",      img: "48389.jpg" },
+    { id: 5,  brand: "Kuzey",  model: "Pratik 1.2",    carClass: "ekonomik", basePrice: 19500,  fuel: "dizel",    rarity: 1, bodyType: "sedan", rimStyle: "steel",   stripe: false, defaultColor: "İnci Beyazı",    img: "48390.jpg" },
+
+    // AİLE (Seviye 2)
+    { id: 6,  brand: "Kuzey",  model: "Konfor 1.6",    carClass: "aile",     basePrice: 48000,  fuel: "benzin",   rarity: 2, bodyType: "sedan", rimStyle: "alloy",   stripe: false, defaultColor: "Safir Lacivert", img: "48391.jpg" },
+    { id: 7,  brand: "Kuzey",  model: "Seyyah Kombi",  carClass: "aile",     basePrice: 54000,  fuel: "dizel",    rarity: 2, bodyType: "sedan", rimStyle: "alloy",   stripe: false, defaultColor: "Yakut Bordo",    img: "48392.jpg" },
+    { id: 8,  brand: "Tuna",   model: "Gezgin",        carClass: "aile",     basePrice: 51000,  fuel: "hibrit",   rarity: 2, bodyType: "suv",   rimStyle: "alloy",   stripe: false, defaultColor: "Orman Yeşili",   img: "48393.jpg" },
+    { id: 9,  brand: "Marlin", model: "Rota Sedan",    carClass: "aile",     basePrice: 58000,  fuel: "dizel",    rarity: 3, bodyType: "sedan", rimStyle: "luxury",  stripe: true,  defaultColor: "Antrasit Gri",   img: "48394.jpg" },
+
+    // SUV (Seviye 3)
+    { id: 10, brand: "Pusula", model: "Dağcı",         carClass: "suv",      basePrice: 88000,  fuel: "dizel",    rarity: 3, bodyType: "suv",   rimStyle: "offroad", stripe: false, defaultColor: "Ateş Kırmızısı", img: "48395.jpg" },
+    { id: 11, brand: "Pusula", model: "Kaşif",         carClass: "suv",      basePrice: 105000, fuel: "hibrit",   rarity: 3, bodyType: "suv",   rimStyle: "offroad", stripe: true,  img: "" },
+    { id: 12, brand: "Borea",  model: "Tırmanış",      carClass: "suv",      basePrice: 124000, fuel: "dizel",    rarity: 4, bodyType: "suv",   rimStyle: "offroad", stripe: false, img: "" },
+
+    // SPOR (Seviye 4)
+    { id: 13, brand: "Vortex", model: "GT",            carClass: "spor",     basePrice: 220000, fuel: "benzin",   rarity: 4, bodyType: "sport", rimStyle: "sport",   stripe: true,  img: "" },
+    { id: 14, brand: "Vortex", model: "Şimşek Coupe",  carClass: "spor",     basePrice: 295000, fuel: "elektrik", rarity: 5, bodyType: "sport", rimStyle: "sport",   stripe: true,  img: "" },
+
+    // LÜKS (Seviye 5)
+    { id: 15, brand: "Valora", model: "Eminent",       carClass: "luks",     basePrice: 560000, fuel: "hibrit",   rarity: 5, bodyType: "luks",  rimStyle: "luxury",  stripe: false, img: "" }
+];
+
+const CAR_COLORS = [
+    { name: "İnci Beyazı", hex: "#f8fafc" },
+    { name: "Gece Siyahı", hex: "#1e293b" },
+    { name: "Yakut Kırmızı", hex: "#ef4444" },
+    { name: "Safir Mavi", hex: "#3b82f6" },
+    { name: "Güneş Sarısı", hex: "#eab308" },
+    { name: "Zümrüt Yeşil", hex: "#10b981" },
+    { name: "Titanyum Gri", hex: "#94a3b8" },
+    { name: "Ametist Mor", hex: "#8b5cf6" }
+];
+
+const DAILY_QUEST_TEMPLATES = [
+    { id: 'dq_buy',   title: "Oto Pazarından 2 Araç Satın Al", target: 2, rewardMoney: 8000,  rewardGems: 5,  statKey: 'dailyBought' },
+    { id: 'dq_sell',  title: "Galeriden 2 Araç Sat",           target: 2, rewardMoney: 12000, rewardGems: 8,  statKey: 'dailySold' },
+    { id: 'dq_work',  title: "Atölyede 3 İşlem Tamamla",       target: 3, rewardMoney: 10000, rewardGems: 6,  statKey: 'dailyWork' }
+];
+
+const MAIN_GOALS = [
+    { id: 'mg_1', title: "İlk Aracını Sat",              target: 1,      statKey: 'totalSold',   rewardMoney: 5000,   rewardGems: 5 },
+    { id: 'mg_2', title: "Galeri Seviyesi 3'e Ulaş",     target: 3,      statKey: 'level',       rewardMoney: 25000,  rewardGems: 15 },
+    { id: 'mg_3', title: "Toplam 10 Araç Sat",           target: 10,     statKey: 'totalSold',   rewardMoney: 60000,  rewardGems: 25 },
+    { id: 'mg_4', title: "Galeri Seviyesi 5'e Ulaş",     target: 5,      statKey: 'level',       rewardMoney: 150000, rewardGems: 50 },
+    { id: 'mg_5', title: "1 Milyon ₺ Toplam Kazanç",     target: 1000000,statKey: 'totalEarned', rewardMoney: 250000, rewardGems: 100 }
+];
+
+/* ==========================================================================
+   YARDIMCI ARAÇLAR (Sayı Formatlama, Web Audio Ses Efekti, Görsel & SVG Çizimi)
+   ========================================================================== */
+function formatNumber(num) {
+    if (num === undefined || num === null || isNaN(num)) return "0";
+    const abs = Math.abs(num);
+    if (abs >= 1e9) return (num / 1e9).toFixed(2).replace(/\.00$/, '') + "B";
+    if (abs >= 1e6) return (num / 1e6).toFixed(2).replace(/\.00$/, '') + "M";
+    if (abs >= 1e3) return (num / 1e3).toFixed(1).replace(/\.0$/, '') + "K";
+    return Math.floor(num).toString();
+}
+
+// Web Audio API Ses Sentezleyici
+class SoundFX {
+    constructor() {
+        this.enabled = true;
+        this.ctx = null;
+    }
+    init() {
+        if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+        }
+    }
+    playTone(freq, type, duration, delay = 0, vol = 0.15) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(this.ctx.currentTime + delay);
+        osc.stop(this.ctx.currentTime + delay + duration);
+    }
+    playClick() { this.playTone(520, 'sine', 0.06, 0, 0.08); }
+    playBuy()   { this.playTone(330, 'triangle', 0.1, 0, 0.12); this.playTone(440, 'triangle', 0.15, 0.08, 0.12); }
+    playCoin()  {
+        this.playTone(987.77, 'sine', 0.12, 0, 0.18);
+        this.playTone(1318.51, 'sine', 0.35, 0.09, 0.2);
+    }
+    playLevelUp() {
+        [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+            this.playTone(f, 'triangle', 0.2, i * 0.09, 0.16);
+        });
+    }
+    playError() { this.playTone(180, 'sawtooth', 0.18, 0, 0.12); }
+}
+const sfx = new SoundFX();
+
+// Görsel (img doluysa) veya 5 Gövdeli SVG Çizici
+function renderCarVisual(model, colorHex, paintCond = 100, mechCond = 100) {
+    const avgCond = (paintCond + mechCond) / 2;
+
+    if (model.img) {
+        let imgFilter = "contrast(1.03)";
+        if (paintCond < 65) {
+            imgFilter = "sepia(0.28) brightness(0.88) contrast(0.95)";
+        } else if (paintCond >= 90) {
+            imgFilter = "brightness(1.04) contrast(1.06) saturate(1.08)";
+        }
+
+        const shineTag = paintCond >= 90 ? `<span class="car-shine-badge">✨ Parlak Boya</span>` : '';
+        return `
+            <img src="${model.img}" class="car-photo-img" alt="${model.brand} ${model.model}" style="filter:${imgFilter};">
+            ${shineTag}
+        `;
+    }
+
+    const opacity = paintCond < 45 ? 0.86 : 1;
+
+    // Hasar efektleri (Çizikler, ezik ve pas lekeleri)
+    const damageEffects = avgCond < 70 ? `
+        <path d="M88 42 L102 47 L96 50" stroke="#475569" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M132 41 L148 45" stroke="#334155" stroke-width="1.5" fill="none"/>
+        ${paintCond < 60 ? `
+            <circle cx="82" cy="49" r="3.5" fill="#78350f" opacity="0.65"/>
+            <circle cx="152" cy="50" r="4.5" fill="#92400e" opacity="0.55"/>
+            <ellipse cx="118" cy="51" rx="5" ry="2.5" fill="#78350f" opacity="0.5"/>
+        ` : ''}
+    ` : '';
+
+    // Boyalı ve bakımlı araçta parlama efektleri
+    const shineEffects = paintCond >= 88 ? `
+        <path d="M72 24 L132 24" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+        <g fill="#ffffff" opacity="0.9">
+            <path d="M168 22 L170 16 L172 22 L178 24 L172 26 L170 32 L168 26 L162 24 Z"/>
+            <path d="M52 28 L53 24 L54 28 L58 29 L54 30 L53 34 L52 30 L48 29 Z"/>
+        </g>
+    ` : '';
+
+    const stripeSVG = model.stripe ? `
+        <path d="M42 45 L178 45" stroke="rgba(255,255,255,0.55)" stroke-width="3" stroke-dasharray="18 4"/>
+    ` : '';
+
+    let bodyPath = "";
+    let wheelX1 = 66, wheelX2 = 154, wheelY = 54, wheelR = 13;
+
+    if (model.bodyType === "hatch") {
+        wheelX1 = 68; wheelX2 = 150; wheelR = 12;
+        bodyPath = `
+            <path d="M38 53 L43 32 L68 21 L138 21 L160 36 L180 40 L180 53 Z" fill="${colorHex}" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M72 25 L102 25 L102 36 L63 36 Z" fill="#bae6fd" stroke="#0f172a" stroke-width="2"/>
+            <path d="M108 25 L134 25 L148 36 L108 36 Z" fill="#bae6fd" stroke="#0f172a" stroke-width="2"/>
+            <rect x="172" y="42" width="7" height="5" rx="2" fill="#fef08a" stroke="#0f172a" stroke-width="1.5"/>
+            <rect x="38" y="38" width="5" height="7" rx="2" fill="#ef4444" stroke="#0f172a" stroke-width="1.5"/>
+        `;
+    } else if (model.bodyType === "sedan") {
+        wheelX1 = 64; wheelX2 = 156; wheelR = 13;
+        bodyPath = `
+            <path d="M26 53 L32 37 L64 36 L80 22 L138 22 L160 36 L188 40 L188 53 Z" fill="${colorHex}" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M83 25 L108 25 L108 36 L71 36 Z" fill="#bae6fd" stroke="#0f172a" stroke-width="2"/>
+            <path d="M114 25 L135 25 L150 36 L114 36 Z" fill="#bae6fd" stroke="#0f172a" stroke-width="2"/>
+            <rect x="180" y="42" width="7" height="5" rx="2" fill="#fef08a" stroke="#0f172a" stroke-width="1.5"/>
+            <rect x="26" y="39" width="6" height="6" rx="2" fill="#ef4444" stroke="#0f172a" stroke-width="1.5"/>
+        `;
+    } else if (model.bodyType === "suv") {
+        wheelX1 = 64; wheelX2 = 156; wheelY = 53; wheelR = 14.5;
+        bodyPath = `
+            <path d="M30 51 L36 22 L72 17 L154 17 L174 33 L188 37 L188 51 Z" fill="${colorHex}" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="76" y="13" width="70" height="4" rx="2" fill="#475569"/>
+            <path d="M75 21 L110 21 L110 34 L65 34 Z" fill="#bae6fd" stroke="#0f172a" stroke-width="2"/>
+            <path d="M116 21 L150 21 L163 34 L116 34 Z" fill="#bae6fd" stroke="#0f172a" stroke-width="2"/>
+            <rect x="180" y="39" width="8" height="6" rx="2" fill="#fef08a" stroke="#0f172a" stroke-width="1.5"/>
+            <rect x="30" y="36" width="6" height="8" rx="2" fill="#ef4444" stroke="#0f172a" stroke-width="1.5"/>
+        `;
+    } else if (model.bodyType === "sport") {
+        wheelX1 = 65; wheelX2 = 157; wheelY = 54; wheelR = 13.5;
+        bodyPath = `
+            <path d="M24 53 L38 38 L78 25 L134 25 L170 37 L194 44 L194 53 Z" fill="${colorHex}" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M26 38 L38 38 L33 30 L23 30 Z" fill="#0f172a"/>
+            <path d="M82 28 L128 28 L152 38 L72 38 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="2"/>
+            <path d="M182 45 L193 46 L191 50 L180 49 Z" fill="#fef08a" stroke="#0f172a" stroke-width="1.5"/>
+            <rect x="25" y="40" width="7" height="5" rx="2" fill="#ef4444" stroke="#0f172a" stroke-width="1.5"/>
+        `;
+    } else {
+        wheelX1 = 60; wheelX2 = 162; wheelY = 54; wheelR = 13.5;
+        bodyPath = `
+            <path d="M20 53 L26 37 L58 35 L76 21 L144 21 L166 36 L196 39 L196 53 Z" fill="${colorHex}" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M32 44 L186 44" stroke="#fbbf24" stroke-width="2"/>
+            <path d="M80 24 L110 24 L110 35 L68 35 Z" fill="#e0f2fe" stroke="#0f172a" stroke-width="2"/>
+            <path d="M116 24 L141 24 L156 35 L116 35 Z" fill="#e0f2fe" stroke="#0f172a" stroke-width="2"/>
+            <rect x="191" y="40" width="5" height="11" rx="1" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+            <rect x="184" y="41" width="7" height="5" rx="2" fill="#fef08a" stroke="#0f172a" stroke-width="1.5"/>
+            <rect x="20" y="39" width="6" height="6" rx="2" fill="#ef4444" stroke="#0f172a" stroke-width="1.5"/>
+        `;
+    }
+
+    const renderWheel = (cx) => {
+        let rimInner = `<circle cx="${cx}" cy="${wheelY}" r="${wheelR * 0.48}" fill="#cbd5e1"/>`;
+        if (model.rimStyle === "sport") {
+            rimInner = `<circle cx="${cx}" cy="${wheelY}" r="${wheelR * 0.52}" fill="#ef4444"/><circle cx="${cx}" cy="${wheelY}" r="${wheelR * 0.32}" fill="#1e293b"/>`;
+        } else if (model.rimStyle === "luxury") {
+            rimInner = `<circle cx="${cx}" cy="${wheelY}" r="${wheelR * 0.54}" fill="#fef08a" stroke="#b45309" stroke-width="1.5"/>`;
+        } else if (model.rimStyle === "offroad") {
+            rimInner = `<circle cx="${cx}" cy="${wheelY}" r="${wheelR * 0.45}" fill="#94a3b8" stroke="#0f172a" stroke-width="2"/>`;
+        }
+        return `
+            <g>
+                <circle cx="${cx}" cy="${wheelY}" r="${wheelR}" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+                ${rimInner}
+                <circle cx="${cx}" cy="${wheelY}" r="2" fill="#0f172a"/>
+            </g>
+        `;
+    };
+
+    return `
+    <svg width="215" height="74" viewBox="0 0 220 74" style="opacity:${opacity}; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.2));">
+        <ellipse cx="110" cy="63" rx="86" ry="6" fill="rgba(15,23,42,0.22)"/>
+        ${bodyPath}
+        ${stripeSVG}
+        ${damageEffects}
+        ${shineEffects}
+        ${renderWheel(wheelX1)}
+        ${renderWheel(wheelX2)}
+    </svg>`;
+}
+
+/* ==========================================================================
+   3. SAVE.JS - LocalStorage Kayıt, Versiyon Kontrolü & Çevrimdışı Süre Hesabı
+   ========================================================================== */
+class SaveManager {
+    static getDefaultState() {
+        return {
+            version: GAME_CONFIG.SAVE_VERSION,
+            lastSaveTime: Date.now(),
+            money: GAME_CONFIG.START_MONEY,
+            gems: GAME_CONFIG.START_GEMS,
+            level: 1,
+            xp: 0,
+            slots: GAME_CONFIG.START_SLOTS,
+            garage: [],
+            market: [],
+            marketTimer: GAME_CONFIG.MARKET_REFRESH_SEC,
+            workshops: {
+                repair: { level: 1, busyCarId: null, endTime: 0, totalDuration: 0 },
+                paint:  { level: 1, busyCarId: null, endTime: 0, totalDuration: 0 },
+                detail: { level: 1, busyCarId: null, endTime: 0, totalDuration: 0 }
+            },
+            staff: {
+                sales: 0,
+                mech: 0,
+                expert: 0
+            },
+            stats: {
+                totalSold: 0,
+                totalEarned: 0,
+                dailyBought: 0,
+                dailySold: 0,
+                dailyWork: 0
+            },
+            dailyQuests: DAILY_QUEST_TEMPLATES.map(q => ({ ...q, claimed: false })),
+            claimedMainGoals: []
+        };
+    }
+
+    static load() {
+        try {
+            const raw = localStorage.getItem(GAME_CONFIG.SAVE_KEY);
+            if (!raw) return this.getDefaultState();
+            const parsed = JSON.parse(raw);
+            if (!parsed || parsed.version !== GAME_CONFIG.SAVE_VERSION) {
+                return this.getDefaultState();
+            }
+            const def = this.getDefaultState();
+            return {
+                ...def,
+                ...parsed,
+                workshops: { ...def.workshops, ...(parsed.workshops || {}) },
+                staff: { ...def.staff, ...(parsed.staff || {}) },
+                stats: { ...def.stats, ...(parsed.stats || {}) }
+            };
+        } catch (e) {
+            console.error("Kayıt okuma hatası:", e);
+            return this.getDefaultState();
+        }
+    }
+
+    static save(state) {
+        try {
+            state.lastSaveTime = Date.now();
+            const cleanGarage = state.garage.filter(c => c.status !== 'sold');
+            const toSave = { ...state, garage: cleanGarage };
+            localStorage.setItem(GAME_CONFIG.SAVE_KEY, JSON.stringify(toSave));
+        } catch (e) {
+            console.error("Kayıt yazma hatası:", e);
+        }
+    }
+
+    static reset() {
+        localStorage.removeItem(GAME_CONFIG.SAVE_KEY);
+    }
+}
+
+/* ==========================================================================
+   4. GAME.JS - Çekirdek Oyun Mantığı, Ekonomi, Müşteriler & Pazarlık
+   ========================================================================== */
+class GameEngine {
+    constructor() {
+        this.state = SaveManager.load();
+        this.activeTab = 'gallery';
+        this.activeNegotiation = null;
+        this.offlineReport = null;
+
+        if (!this.state.market || this.state.market.length === 0) {
+            this.refreshMarket(true);
+        }
+
+        this.processOfflineProgress();
+    }
+
+    processOfflineProgress() {
+        const now = Date.now();
+        const elapsedSec = Math.floor((now - (this.state.lastSaveTime || now)) / 1000);
+        if (elapsedSec < 60) return;
+
+        const maxSec = GAME_CONFIG.OFFLINE_MAX_HOURS * 3600;
+        const effectiveSec = Math.min(elapsedSec, maxSec);
+
+        if (this.state.staff.sales > 0) {
+            const onSaleCars = this.state.garage.filter(c => c.status === 'on_sale');
+            const salesInterval = Math.max(45, 180 - (this.state.staff.sales * 25));
+            const possibleSales = Math.floor(effectiveSec / salesInterval);
+            const actualSalesCount = Math.min(onSaleCars.length, possibleSales);
+
+            if (actualSalesCount > 0) {
+                let totalOfflineEarned = 0;
+                for (let i = 0; i < actualSalesCount; i++) {
+                    const car = onSaleCars[i];
+                    const sellPrice = Math.floor(this.calculateCarValue(car) * (1.05 + this.state.staff.sales * 0.03));
+                    totalOfflineEarned += sellPrice;
+                    this.state.money += sellPrice;
+                    this.state.stats.totalSold++;
+                    this.state.stats.dailySold++;
+                    this.state.stats.totalEarned += sellPrice;
+                    this.addXp(Math.floor(this.getRequiredXp() * 0.12));
+                    this.state.garage = this.state.garage.filter(g => g.uid !== car.uid);
+                }
+                this.offlineReport = {
+                    seconds: effectiveSec,
+                    soldCount: actualSalesCount,
+                    earned: totalOfflineEarned
+                };
+            }
+        }
+    }
+
+    getModel(modelId) {
+        return CAR_MODELS.find(m => m.id === modelId) || CAR_MODELS[0];
+    }
+
+    calculateCarValue(car) {
+        const model = this.getModel(car.modelId);
+        const avgCond = (car.mechCond + car.paintCond + car.detailCond) / 300;
+        const multiplier = 0.65 + (avgCond * 0.70);
+        return Math.floor(model.basePrice * multiplier);
+    }
+
+    getRequiredXp(lvl = this.state.level) {
+        return Math.floor(GAME_CONFIG.XP_BASE * Math.pow(GAME_CONFIG.XP_MULT, lvl - 1));
+    }
+
+    addXp(amount) {
+        this.state.xp += amount;
+        let req = this.getRequiredXp();
+        let leveledUp = false;
+        while (this.state.xp >= req) {
+            this.state.xp -= req;
+            this.state.level++;
+            leveledUp = true;
+            req = this.getRequiredXp();
+        }
+        if (leveledUp) {
+            sfx.playLevelUp();
+            ui.showToast(`🎉 Tebrikler! Galeri Seviyesi ${this.state.level} oldu!`, 'success');
+        }
+    }
+
+    refreshMarket(isFree = false) {
+        if (!isFree) {
+            if (this.state.gems < 2) {
+                sfx.playError();
+                if (window.ui) window.ui.showToast(t('not_enough_gems'), 'danger');
+                return;
+            }
+            this.state.gems -= 2;
+        }
+
+        const unlockedClasses = Object.entries(GAME_CONFIG.CLASS_UNLOCK_LEVELS)
+            .filter(([_, reqLvl]) => this.state.level >= reqLvl)
+            .map(([cls]) => cls);
+
+        const availableModels = CAR_MODELS.filter(m => unlockedClasses.includes(m.carClass));
+        const newMarket = [];
+
+        for (let i = 0; i < GAME_CONFIG.MARKET_CAR_COUNT; i++) {
+            const model = availableModels[Math.floor(Math.random() * availableModels.length)];
+            const color = CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)];
+            
+            const mechCond = Math.floor(40 + Math.random() * 48);
+            const paintCond = Math.floor(45 + Math.random() * 48);
+            const detailCond = Math.floor(35 + Math.random() * 55);
+
+            const tempCar = { modelId: model.id, mechCond, paintCond, detailCond };
+            const realVal = this.calculateCarValue(tempCar);
+            const discountFactor = 0.80 + Math.random() * 0.07;
+            const askPrice = Math.floor(realVal * discountFactor);
+
+            newMarket.push({
+                uid: 'mkt_' + Date.now() + '_' + i + '_' + Math.random().toString(36).substr(2, 4),
+                modelId: model.id,
+                colorHex: color.hex,
+                colorName: model.defaultColor || color.name,
+                mechCond,
+                paintCond,
+                detailCond,
+                askPrice,
+                expertiseRevealed: this.state.staff.expert > 0
+            });
+        }
+
+        this.state.market = newMarket;
+        this.state.marketTimer = GAME_CONFIG.MARKET_REFRESH_SEC;
+
+        if (!isFree && window.ui) {
+            sfx.playBuy();
+            window.ui.showToast(t('market_refreshed'), 'success');
+            window.ui.render();
+        }
+    }
+
+    revealExpertise(marketUid) {
+        const car = this.state.market.find(c => c.uid === marketUid);
+        if (!car || car.expertiseRevealed) return;
+        const cost = Math.max(400, Math.floor(car.askPrice * 0.025));
+        if (this.state.money < cost) {
+            sfx.playError();
+            ui.showToast(t('not_enough_money'), 'danger');
+            return;
+        }
+        this.state.money -= cost;
+        car.expertiseRevealed = true;
+        sfx.playClick();
+        ui.render();
+    }
+
+    buyMarketCar(marketUid) {
+        const activeCarsCount = this.state.garage.filter(c => c.status !== 'sold').length;
+        if (activeCarsCount >= this.state.slots) {
+            sfx.playError();
+            ui.showToast(t('no_parking_slot'), 'warning');
+            return;
+        }
+        const idx = this.state.market.findIndex(c => c.uid === marketUid);
+        if (idx === -1) return;
+        const mCar = this.state.market[idx];
+
+        if (this.state.money < mCar.askPrice) {
+            sfx.playError();
+            ui.showToast(t('not_enough_money'), 'danger');
+            return;
+        }
+
+        this.state.money -= mCar.askPrice;
+        this.state.market.splice(idx, 1);
+
+        const ownedCar = {
+            uid: 'car_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+            modelId: mCar.modelId,
+            colorHex: mCar.colorHex,
+            colorName: mCar.colorName,
+            mechCond: mCar.mechCond,
+            paintCond: mCar.paintCond,
+            detailCond: mCar.detailCond,
+            boughtPrice: mCar.askPrice,
+            status: 'idle',
+            customer: null
+        };
+
+        this.state.garage.push(ownedCar);
+        this.state.stats.dailyBought++;
+        this.addXp(5);
+        sfx.playBuy();
+        ui.showToast("Yeni araç vitrin slotuna çekildi!", 'success');
+        ui.render();
+    }
+
+    getNextSlotCost() {
+        const bought = this.state.slots - GAME_CONFIG.START_SLOTS;
+        return Math.floor(GAME_CONFIG.SLOT_BASE_COST * Math.pow(GAME_CONFIG.SLOT_COST_MULT, bought));
+    }
+
+    buyParkingSlot() {
+        if (this.state.slots >= GAME_CONFIG.MAX_SLOTS) return;
+        const cost = this.getNextSlotCost();
+        if (this.state.money < cost) {
+            sfx.playError();
+            ui.showToast(t('not_enough_money'), 'danger');
+            return;
+        }
+        this.state.money -= cost;
+        this.state.slots++;
+        this.addXp(15);
+        sfx.playBuy();
+        ui.showToast(`Vitrin kapasitesi ${this.state.slots} slota çıktı!`, 'success');
+        ui.render();
+    }
+
+    toggleShowroom(carUid) {
+        const car = this.state.garage.find(c => c.uid === carUid);
+        if (!car || car.status === 'workshop' || car.status === 'sold') return;
+
+        if (car.status === 'idle') {
+            car.status = 'on_sale';
+            car.customer = null;
+            sfx.playClick();
+            ui.showToast("Araç vitrine konuldu, müşteriler bekleniyor...", 'success');
+        } else if (car.status === 'on_sale') {
+            car.status = 'idle';
+            car.customer = null;
+            sfx.playClick();
+        }
+        ui.render();
+    }
+
+    getWorkshopActionCost(car, type) {
+        const model = this.getModel(car.modelId);
+        const cfg = GAME_CONFIG.WORKSHOP[type];
+        const missing = type === 'repair' ? (100 - car.mechCond) :
+                        type === 'paint'  ? (100 - car.paintCond) : (100 - car.detailCond);
+        if (missing <= 0) return 0;
+        return Math.max(300, Math.floor(model.basePrice * cfg.baseCostMult * (missing / 100)));
+    }
+
+    getWorkshopDuration(type) {
+        const cfg = GAME_CONFIG.WORKSHOP[type];
+        const shopLvl = this.state.workshops[type].level;
+        const mechBonus = this.state.staff.mech > 0 ? (1 - this.state.staff.mech * 0.08) : 1;
+        const lvlBonus = Math.pow(0.85, shopLvl - 1);
+        return Math.max(3, Math.round(cfg.baseTime * lvlBonus * mechBonus));
+    }
+
+    startWorkshopJob(carUid, type) {
+        const shop = this.state.workshops[type];
+        if (shop.busyCarId) {
+            ui.showToast("Bu istasyon şu an dolu!", 'warning');
+            return;
+        }
+        const car = this.state.garage.find(c => c.uid === carUid);
+        if (!car || car.status === 'workshop' || car.status === 'sold') return;
+
+        const cost = this.getWorkshopActionCost(car, type);
+        if (cost === 0) {
+            ui.showToast("Bu aracın ilgili bölümü zaten %100!", 'warning');
+            return;
+        }
+        if (this.state.money < cost) {
+            sfx.playError();
+            ui.showToast(t('not_enough_money'), 'danger');
+            return;
+        }
+
+        this.state.money -= cost;
+        car.boughtPrice += cost;
+        car.status = 'workshop';
+        car.customer = null;
+
+        const duration = this.getWorkshopDuration(type);
+        shop.busyCarId = car.uid;
+        shop.totalDuration = duration;
+        shop.endTime = Date.now() + duration * 1000;
+
+        sfx.playBuy();
+        this.activeTab = 'workshop';
+        ui.render();
+    }
+
+    finishWorkshopJobInstant(type) {
+        const shop = this.state.workshops[type];
+        if (!shop.busyCarId) return;
+        if (this.state.gems < 1) {
+            sfx.playError();
+            ui.showToast(t('not_enough_gems'), 'danger');
+            return;
+        }
+        this.state.gems -= 1;
+        shop.endTime = Date.now();
+        this.checkWorkshops();
+        ui.render();
+    }
+
+    checkWorkshops() {
+        const now = Date.now();
+        let changed = false;
+        for (const [type, shop] of Object.entries(this.state.workshops)) {
+            if (shop.busyCarId && now >= shop.endTime) {
+                const car = this.state.garage.find(c => c.uid === shop.busyCarId);
+                if (car) {
+                    if (type === 'repair') car.mechCond = 100;
+                    if (type === 'paint')  car.paintCond = 100;
+                    if (type === 'detail') car.detailCond = 100;
+                    car.status = 'idle';
+                }
+                shop.busyCarId = null;
+                shop.endTime = 0;
+                this.state.stats.dailyWork++;
+                this.addXp(6);
+                sfx.playCoin();
+                ui.showToast("Atölye işlemi tamamlandı! Araç parlıyor.", 'success');
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    upgradeWorkshop(type) {
+        const shop = this.state.workshops[type];
+        if (shop.level >= 10) return;
+        const cost = Math.floor(GAME_CONFIG.WORKSHOP[type].upgradeBaseCost * Math.pow(1.6, shop.level - 1));
+        if (this.state.money < cost) {
+            sfx.playError();
+            ui.showToast(t('not_enough_money'), 'danger');
+            return;
+        }
+        this.state.money -= cost;
+        shop.level++;
+        this.addXp(12);
+        sfx.playLevelUp();
+        ui.render();
+    }
+
+    getStaffCost(staffId) {
+        const cfg = GAME_CONFIG.STAFF.find(s => s.id === staffId);
+        const lvl = this.state.staff[staffId] || 0;
+        return Math.floor(cfg.baseCost * Math.pow(1.8, lvl));
+    }
+
+    upgradeStaff(staffId) {
+        const cfg = GAME_CONFIG.STAFF.find(s => s.id === staffId);
+        const lvl = this.state.staff[staffId] || 0;
+        if (lvl >= cfg.maxLevel) return;
+
+        const cost = this.getStaffCost(staffId);
+        if (this.state.money < cost) {
+            sfx.playError();
+            ui.showToast(t('not_enough_money'), 'danger');
+            return;
+        }
+        this.state.money -= cost;
+        this.state.staff[staffId]++;
+        this.addXp(15);
+        sfx.playLevelUp();
+        ui.showToast("Personel ekibi güçlendirildi!", 'success');
+        ui.render();
+    }
+
+    spawnCustomerTick() {
+        const onSaleCars = this.state.garage.filter(c => c.status === 'on_sale' && !c.customer);
+        if (onSaleCars.length === 0) return;
+
+        const chance = 0.34 + (this.state.staff.sales * 0.10);
+        if (Math.random() < chance) {
+            const targetCar = onSaleCars[Math.floor(Math.random() * onSaleCars.length)];
+            const model = this.getModel(targetCar.modelId);
+            const estValue = this.calculateCarValue(targetCar);
+
+            const name = GAME_CONFIG.CUSTOMER_NAMES[Math.floor(Math.random() * GAME_CONFIG.CUSTOMER_NAMES.length)];
+            const emoji = GAME_CONFIG.CUSTOMER_EMOJIS[Math.floor(Math.random() * GAME_CONFIG.CUSTOMER_EMOJIS.length)];
+            const classes = Object.keys(GAME_CONFIG.CLASS_UNLOCK_LEVELS);
+            const favClass = Math.random() < 0.65 ? model.carClass : classes[Math.floor(Math.random() * classes.length)];
+            const classBonus = favClass === model.carClass ? 1.06 : 0.96;
+
+            const maxBudget = Math.floor(estValue * (1.06 + Math.random() * 0.14) * classBonus);
+            const initialOffer = Math.floor(estValue * (0.94 + Math.random() * 0.10) * classBonus);
+
+            targetCar.customer = {
+                name,
+                emoji,
+                favClass,
+                maxBudget,
+                offer: initialOffer,
+                patience: 100,
+                round: 1
+            };
+            ui.updateBadges();
+            if (this.activeTab === 'gallery') ui.render();
+        }
+    }
+
+    openNegotiation(carUid) {
+        const car = this.state.garage.find(c => c.uid === carUid);
+        if (!car || !car.customer) return;
+        this.activeNegotiation = carUid;
+        sfx.playClick();
+        ui.openNegotiationModal(car);
+    }
+
+    handleNegotiationAction(action) {
+        const car = this.state.garage.find(c => c.uid === this.activeNegotiation);
+        if (!car || !car.customer) {
+            ui.closeModal();
+            return;
+        }
+        const cust = car.customer;
+
+        if (action === 'reject') {
+            car.customer = null;
+            this.activeNegotiation = null;
+            sfx.playClick();
+            ui.closeModal();
+            ui.render();
+            return;
+        }
+
+        if (action === 'accept') {
+            this.completeCarSale(car, cust.offer);
+            return;
+        }
+
+        if (action === 'counter') {
+            const newAsk = Math.floor(cust.offer * 1.12);
+            const salesBonus = this.state.staff.sales * 5;
+            const patienceDrop = Math.max(18, 42 - salesBonus - Math.floor(Math.random() * 14));
+            cust.patience -= patienceDrop;
+            cust.round++;
+
+            if (cust.patience <= 0 || newAsk > cust.maxBudget * 1.08) {
+                car.customer = null;
+                this.activeNegotiation = null;
+                sfx.playError();
+                ui.closeModal();
+                ui.showToast(t('nego_walked_away'), 'danger');
+                ui.render();
+            } else {
+                cust.offer = Math.min(cust.maxBudget, Math.floor((cust.offer + newAsk) / 2));
+                sfx.playClick();
+                ui.openNegotiationModal(car);
+            }
+        }
+    }
+
+    completeCarSale(car, finalPrice) {
+        const profit = finalPrice - car.boughtPrice;
+        const profitRatio = profit / Math.max(1, car.boughtPrice);
+
+        this.state.money += finalPrice;
+        this.state.stats.totalSold++;
+        this.state.stats.dailySold++;
+        this.state.stats.totalEarned += finalPrice;
+
+        const reqXp = this.getRequiredXp();
+        const xpPercent = profitRatio >= 0.15 ? 0.14 : (profitRatio >= 0 ? 0.11 : 0.10);
+        this.addXp(Math.max(10, Math.round(reqXp * xpPercent)));
+
+        car.status = 'sold';
+        car.customer = null;
+        car.soldProfit = profit;
+        this.activeNegotiation = null;
+
+        if (profit >= 0) sfx.playCoin();
+        else sfx.playError();
+
+        ui.closeModal();
+        ui.spawnSaleFeedbackBanner(profit, profitRatio);
+        ui.render();
+
+        setTimeout(() => {
+            this.state.garage = this.state.garage.filter(c => c.uid !== car.uid);
+            if (this.activeTab === 'gallery') ui.render();
+        }, 2200);
+    }
+
+    claimDailyQuest(questId) {
+        const q = this.state.dailyQuests.find(item => item.id === questId);
+        if (!q || q.claimed) return;
+        const currentVal = this.state.stats[q.statKey] || 0;
+        if (currentVal < q.target) return;
+
+        q.claimed = true;
+        this.state.money += q.rewardMoney;
+        this.state.gems += q.rewardGems;
+        this.addXp(15);
+        sfx.playCoin();
+        ui.showToast(`Görev ödülü alındı: +${formatNumber(q.rewardMoney)} ₺ & +${q.rewardGems} 💎`, 'success');
+        ui.render();
+    }
+
+    claimMainGoal(goalId) {
+        if (this.state.claimedMainGoals.includes(goalId)) return;
+        const g = MAIN_GOALS.find(item => item.id === goalId);
+        if (!g) return;
+        const currentVal = g.statKey === 'level' ? this.state.level : (this.state.stats[g.statKey] || 0);
+        if (currentVal < g.target) return;
+
+        this.state.claimedMainGoals.push(goalId);
+        this.state.money += g.rewardMoney;
+        this.state.gems += g.rewardGems;
+        sfx.playLevelUp();
+        ui.showToast(`Kariyer hedefi tamamlandı! +${formatNumber(g.rewardMoney)} ₺`, 'success');
+        ui.render();
+    }
+
+    tick() {
+        this.state.marketTimer--;
+        if (this.state.marketTimer <= 0) {
+            this.refreshMarket(true);
+            if (this.activeTab === 'market') ui.render();
+        } else if (this.activeTab === 'market') {
+            const timerEl = document.getElementById('market-timer-val');
+            if (timerEl) timerEl.textContent = `${this.state.marketTimer}s`;
+        }
+
+        const workFinished = this.checkWorkshops();
+        if (workFinished) {
+            ui.render();
+        } else if (this.activeTab === 'workshop') {
+            ui.updateWorkshopProgressBars();
+        }
+
+        if (this.state.marketTimer % 4 === 0) {
+            this.spawnCustomerTick();
+        }
+
+        ui.updateTopBar();
+        ui.updateBadges();
+    }
+}
+
+/* ==========================================================================
+   5. UI.JS - Mobil Arayüz Render Motoru & Etkileşim Yönetimi
+   ========================================================================== */
+class UIManager {
+    constructor(game) {
+        this.game = game;
+        this.bindEvents();
+    }
+
+    bindEvents() {
+        document.querySelectorAll('.nav-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+                sfx.playClick();
+                this.game.activeTab = btn.dataset.tab;
+                document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                this.render();
+            });
+        });
+
+        document.getElementById('btn-sound').addEventListener('click', (e) => {
+            sfx.enabled = !sfx.enabled;
+            e.target.textContent = sfx.enabled ? '🔊' : '🔇';
+            if (sfx.enabled) sfx.playClick();
+        });
+
+        document.getElementById('modal-overlay').addEventListener('click', (e) => {
+            if (e.target.id === 'modal-overlay') this.closeModal();
+        });
+    }
+
+    updateTopBar() {
+        const s = this.game.state;
+        document.getElementById('ui-money').textContent = `${formatNumber(s.money)} ₺`;
+        document.getElementById('ui-gems').textContent = formatNumber(s.gems);
+        document.getElementById('ui-level').textContent = `${t('level_prefix')} ${s.level}`;
+
+        const reqXp = this.game.getRequiredXp();
+        const pct = Math.min(100, Math.floor((s.xp / reqXp) * 100));
+        document.getElementById('ui-xp-bar').style.width = `${pct}%`;
+        document.getElementById('ui-xp-text').textContent = `${formatNumber(s.xp)}/${formatNumber(reqXp)}`;
+    }
+
+    updateBadges() {
+        const s = this.game.state;
+        const custCount = s.garage.filter(c => c.customer !== null).length;
+        const bGal = document.getElementById('badge-gallery');
+        bGal.style.display = custCount > 0 ? 'flex' : 'none';
+        bGal.textContent = custCount;
+
+        const activeWork = Object.values(s.workshops).filter(w => w.busyCarId !== null).length;
+        const bWork = document.getElementById('badge-workshop');
+        bWork.style.display = activeWork > 0 ? 'flex' : 'none';
+        bWork.textContent = activeWork;
+
+        const claimableDaily = s.dailyQuests.filter(q => !q.claimed && (s.stats[q.statKey] || 0) >= q.target).length;
+        const claimableMain = MAIN_GOALS.filter(g => !s.claimedMainGoals.includes(g.id) && ((g.statKey === 'level' ? s.level : s.stats[g.statKey]) || 0) >= g.target).length;
+        const totalClaimable = claimableDaily + claimableMain;
+        const bQuest = document.getElementById('badge-quests');
+        bQuest.style.display = totalClaimable > 0 ? 'flex' : 'none';
+        bQuest.textContent = totalClaimable;
+    }
+
+    showToast(msg, type = 'primary') {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 2500);
+    }
+
+    spawnSaleFeedbackBanner(profit, profitRatio) {
+        const el = document.createElement('div');
+        const isLoss = profit < 0;
+        const isGood = profitRatio >= 0.14;
+
+        el.className = `floating-sale-banner ${isLoss ? 'loss' : ''}`;
+        const titleText = isGood ? t('sale_feedback_good') : (isLoss ? t('sale_feedback_loss') : t('sale_feedback_mediocre'));
+        const subLabel = isLoss ? t('sale_net_loss') : t('sale_net_profit');
+        const color = isGood ? '#34d399' : (isLoss ? '#f87171' : '#fbbf24');
+
+        el.innerHTML = `
+            <div style="font-size:18px; font-weight:800; color:${color}; margin-bottom:4px;">${titleText}</div>
+            <div style="font-size:24px; font-weight:800;">${profit >= 0 ? '+' : ''}${formatNumber(profit)} ₺</div>
+            <div style="font-size:12px; color:#cbd5e1; margin-top:2px;">${subLabel}</div>
+        `;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2150);
+    }
+
+    openModal(htmlContent) {
+        const overlay = document.getElementById('modal-overlay');
+        document.getElementById('modal-content').innerHTML = htmlContent;
+        overlay.classList.add('open');
+    }
+
+    closeModal() {
+        document.getElementById('modal-overlay').classList.remove('open');
+    }
+
+    render() {
+        this.updateTopBar();
+        this.updateBadges();
+        const main = document.getElementById('main-content');
+
+        switch (this.game.activeTab) {
+            case 'gallery':  main.innerHTML = this.renderGallery(); break;
+            case 'market':   main.innerHTML = this.renderMarket(); break;
+            case 'workshop': main.innerHTML = this.renderWorkshop(); break;
+            case 'staff':    main.innerHTML = this.renderStaff(); break;
+            case 'quests':   main.innerHTML = this.renderQuests(); break;
+            case 'shop':     main.innerHTML = this.renderShop(); break;
+        }
+
+        if (this.game.offlineReport) {
+            const rep = this.game.offlineReport;
+            this.game.offlineReport = null;
+            this.openModal(`
+                <div style="text-align:center;">
+                    <div style="font-size:48px; margin-bottom:8px;">💼💰</div>
+                    <h2 style="font-size:22px; margin-bottom:6px;">${t('offline_welcome')}</h2>
+                    <p style="color:var(--text-muted); font-size:14px; margin-bottom:16px;">${t('offline_desc')}</p>
+                    <div style="background:#f8fafc; padding:14px; border-radius:16px; border:2px solid #e2e8f0; margin-bottom:16px;">
+                        <div style="font-size:14px; color:var(--text-muted);">${t('offline_sold_count')}: <strong>${rep.soldCount} Araç</strong></div>
+                        <div style="font-size:24px; font-weight:800; color:var(--success); margin-top:6px;">+${formatNumber(rep.earned)} ₺</div>
+                    </div>
+                    <button class="btn btn-success" onclick="window.ui.closeModal()">Harika! Topla</button>
+                </div>
+            `);
+        }
+    }
+
+    // 1. GALERİ SEKMESİ
+    renderGallery() {
+        const s = this.game.state;
+        const nextSlotCost = this.game.getNextSlotCost();
+
+        let html = `
+            <div class="section-header">
+                <div class="section-title">🏢 ${t('gallery_title')}</div>
+                <div style="background:#e2e8f0; padding:5px 12px; border-radius:12px; font-weight:700; font-size:14px;">
+                    🅿️ ${s.garage.length} / ${s.slots}
+                </div>
+            </div>
+        `;
+
+        if (s.slots < GAME_CONFIG.MAX_SLOTS) {
+            html += `
+                <div class="card" style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:#eff6ff; border-color:#bfdbfe;">
+                    <div>
+                        <div style="font-weight:700; font-size:14px;">➕ ${t('buy_slot')}</div>
+                        <div style="font-size:12px; color:var(--text-muted);">Aynı anda daha fazla araç sergile</div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" style="width:auto;" onclick="window.game.buyParkingSlot()">
+                        ${formatNumber(nextSlotCost)} ₺
+                    </button>
+                </div>
+            `;
+        }
+
+        if (s.garage.length === 0) {
+            html += `
+                <div class="card" style="text-align:center; padding:28px 16px;">
+                    <div style="font-size:50px; margin-bottom:10px;">🏢🚗</div>
+                    <p style="color:var(--text-muted); font-size:14px; margin-bottom:16px;">${t('empty_gallery')}</p>
+                    <button class="btn btn-primary" onclick="document.querySelector('[data-tab=market]').click()">
+                        🚗 ${t('go_to_market')}
+                    </button>
+                </div>
+            `;
+            return html;
+        }
+
+        for (let i = 0; i < s.slots; i++) {
+            const car = s.garage[i];
+
+            if (!car) {
+                html += `
+                    <div class="showroom-bay empty-bay">
+                        <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:4px;">
+                            🅿️ ${t('slot_label')} #${i + 1} - ${t('empty_slot_title')}
+                        </div>
+                        <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">${t('empty_slot_hint')}</p>
+                        <button class="btn btn-primary btn-sm" style="width:auto;" onclick="document.querySelector('[data-tab=market]').click()">
+                            ➕ ${t('go_to_market')}
+                        </button>
+                    </div>
+                `;
+                continue;
+            }
+
+            if (car.status === 'sold') {
+                html += `
+                    <div class="showroom-bay status-sold">
+                        <div style="font-size:38px; margin-bottom:4px;">🎉💵</div>
+                        <div style="font-size:18px; font-weight:800; color:#059669;">${t('status_sold')}</div>
+                        <div style="font-size:14px; font-weight:700; color:#065f46;">
+                            ${car.soldProfit >= 0 ? '+' : ''}${formatNumber(car.soldProfit)} ₺
+                        </div>
+                    </div>
+                `;
+                continue;
+            }
+
+            const model = this.game.getModel(car.modelId);
+            const estVal = this.game.calculateCarValue(car);
+            const statusText = car.status === 'on_sale' ? t('status_on_sale') :
+                               car.status === 'workshop' ? t('status_workshop') : t('status_idle');
+
+            html += `
+                <div class="showroom-bay status-${car.status}">
+                    <div class="bay-top-bar">
+                        <span class="bay-number">🅿️ #${i + 1}</span>
+                        <span class="bay-status-pill pill-${car.status}">${statusText}</span>
+                        <div class="price-hanging-tag">
+                            🏷️ ${formatNumber(estVal)} ₺
+                        </div>
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <div>
+                            <div style="font-size:17px; font-weight:700;">${model.brand} ${model.model}</div>
+                            <div style="font-size:12px; color:var(--text-muted);">
+                                ⛽ ${t('fuel_' + model.fuel)} • 🎨 ${car.colorName}
+                            </div>
+                        </div>
+                        <div style="text-align:right; font-size:11px; color:var(--text-muted);">
+                            ${t('purchase_cost')}: <strong>${formatNumber(car.boughtPrice)} ₺</strong>
+                        </div>
+                    </div>
+
+                    <div class="car-visual-box ${car.status === 'on_sale' ? 'showroom' : ''}">
+                        <span class="car-badge-class class-${model.carClass}">${t('class_' + model.carClass)}</span>
+                        <span class="car-badge-rarity">${'⭐'.repeat(model.rarity)}</span>
+                        ${renderCarVisual(model, car.colorHex, car.paintCond, car.mechCond)}
+                    </div>
+
+                    <div class="condition-grid">
+                        <div class="cond-item">
+                            <span class="cond-label">⚙️ ${t('cond_mech')}</span>
+                            <span class="cond-val" style="color:${car.mechCond >= 80 ? '#10b981' : '#f59e0b'}">%${car.mechCond}</span>
+                        </div>
+                        <div class="cond-item">
+                            <span class="cond-label">🎨 ${t('cond_paint')}</span>
+                            <span class="cond-val" style="color:${car.paintCond >= 80 ? '#10b981' : '#f59e0b'}">%${car.paintCond}</span>
+                        </div>
+                        <div class="cond-item">
+                            <span class="cond-label">✨ ${t('cond_detail')}</span>
+                            <span class="cond-val" style="color:${car.detailCond >= 80 ? '#10b981' : '#f59e0b'}">%${car.detailCond}</span>
+                        </div>
+                    </div>
+
+                    ${car.customer ? `
+                        <div class="customer-scene" onclick="window.game.openNegotiation('${car.uid}')">
+                            <div class="customer-avatar">${car.customer.emoji || '🙋‍♂️'}</div>
+                            <div class="speech-bubble">
+                                <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
+                                    <span>${car.customer.name}</span>
+                                    <span style="color:#b45309;">${t('nego_fav_class')}: ${t('class_' + car.customer.favClass)}</span>
+                                </div>
+                                <div style="font-size:13px; color:var(--text-main); margin-top:2px;">
+                                    💬 "Bütçem <strong>${formatNumber(car.customer.maxBudget)} ₺</strong>, teklifim <strong>${formatNumber(car.customer.offer)} ₺</strong>!"
+                                </div>
+                                <div style="font-size:11px; font-weight:700; color:#d97706; margin-top:3px;">
+                                    👉 ${t('customer_tap_hint')}
+                                </div>
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="btn-group">
+                            <button class="btn ${car.status === 'on_sale' ? 'btn-danger' : 'btn-success'} btn-sm"
+                                ${car.status === 'workshop' ? 'disabled' : ''}
+                                onclick="window.game.toggleShowroom('${car.uid}')">
+                                ${car.status === 'on_sale' ? t('remove_from_sale') : '🏷️ ' + t('put_on_sale')}
+                            </button>
+                            <button class="btn btn-primary btn-sm"
+                                ${car.status === 'workshop' ? 'disabled' : ''}
+                                onclick="document.querySelector('[data-tab=workshop]').click()">
+                                🔧 ${t('send_to_workshop')}
+                            </button>
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        return html;
+    }
+
+    // 2. OTO PAZARI SEKMESİ
+    renderMarket() {
+        const s = this.game.state;
+        let html = `
+            <div class="section-header">
+                <div class="section-title">🚗 ${t('market_title')}</div>
+                <button class="btn btn-purple btn-sm" style="width:auto;" onclick="window.game.refreshMarket(false)">
+                    🔄 <span id="market-timer-val">${s.marketTimer}s</span> (2💎)
+                </button>
+            </div>
+        `;
+
+        s.market.forEach(mCar => {
+            const model = this.game.getModel(mCar.modelId);
+            const expCost = Math.max(400, Math.floor(mCar.askPrice * 0.025));
+
+            html += `
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div style="font-size:17px; font-weight:700;">${model.brand} ${model.model}</div>
+                            <div style="font-size:12px; color:var(--text-muted);">
+                                ⛽ ${t('fuel_' + model.fuel)} • 🎨 ${mCar.colorName}
+                            </div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:11px; color:var(--text-muted);">${t('seller_price')}</div>
+                            <div style="font-size:18px; font-weight:800; color:var(--primary);">${formatNumber(mCar.askPrice)} ₺</div>
+                        </div>
+                    </div>
+
+                    <div class="car-visual-box">
+                        <span class="car-badge-class class-${model.carClass}">${t('class_' + model.carClass)}</span>
+                        <span class="car-badge-rarity">${'⭐'.repeat(model.rarity)}</span>
+                        ${renderCarVisual(model, mCar.colorHex, mCar.expertiseRevealed ? mCar.paintCond : 80, mCar.expertiseRevealed ? mCar.mechCond : 80)}
+                    </div>
+
+                    ${mCar.expertiseRevealed ? `
+                        <div class="condition-grid">
+                            <div class="cond-item">
+                                <span class="cond-label">⚙️ ${t('cond_mech')}</span>
+                                <span class="cond-val">%${mCar.mechCond}</span>
+                            </div>
+                            <div class="cond-item">
+                                <span class="cond-label">🎨 ${t('cond_paint')}</span>
+                                <span class="cond-val">%${mCar.paintCond}</span>
+                            </div>
+                            <div class="cond-item">
+                                <span class="cond-label">✨ ${t('cond_detail')}</span>
+                                <span class="cond-val">%${mCar.detailCond}</span>
+                            </div>
+                        </div>
+                    ` : `
+                        <div style="background:#f1f5f9; padding:8px 12px; border-radius:10px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:13px; font-weight:600; color:var(--text-muted);">${t('expertise_unknown')}</span>
+                            <button class="btn btn-warning btn-sm" style="width:auto;" onclick="window.game.revealExpertise('${mCar.uid}')">
+                                🔍 ${t('do_expertise')} (${formatNumber(expCost)} ₺)
+                            </button>
+                        </div>
+                    `}
+
+                    <button class="btn btn-success" onclick="window.game.buyMarketCar('${mCar.uid}')">
+                        🤝 ${t('buy')} (${formatNumber(mCar.askPrice)} ₺)
+                    </button>
+                </div>
+            `;
+        });
+
+        return html;
+    }
+
+    // 3. ATÖLYE SEKMESİ
+    renderWorkshop() {
+        const s = this.game.state;
+        const stations = [
+            { key: 'repair', icon: '⚙️', name: t('repair_shop'), condKey: 'mechCond' },
+            { key: 'paint',  icon: '🎨', name: t('paint_shop'),  condKey: 'paintCond' },
+            { key: 'detail', icon: '✨', name: t('detail_shop'), condKey: 'detailCond' }
+        ];
+
+        let html = `
+            <div class="section-header">
+                <div class="section-title">🔧 ${t('workshop_title')}</div>
+            </div>
+        `;
+
+        const activeCars = s.garage.filter(c => c.status !== 'sold');
+        if (activeCars.length === 0) {
+            html += `
+                <div class="card" style="text-align:center; padding:24px 16px; background:#eff6ff; border-color:#bfdbfe;">
+                    <div style="font-size:44px; margin-bottom:8px;">🔧🚗</div>
+                    <h3 style="font-size:17px; margin-bottom:6px;">${t('workshop_empty_title')}</h3>
+                    <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">${t('workshop_empty_hint')}</p>
+                    <button class="btn btn-primary" onclick="document.querySelector('[data-tab=market]').click()">
+                        🚗 ${t('go_to_market')}
+                    </button>
+                </div>
+            `;
+        }
+
+        stations.forEach(st => {
+            const shop = s.workshops[st.key];
+            const upgCost = Math.floor(GAME_CONFIG.WORKSHOP[st.key].upgradeBaseCost * Math.pow(1.6, shop.level - 1));
+            const busyCar = shop.busyCarId ? s.garage.find(c => c.uid === shop.busyCarId) : null;
+            const busyModel = busyCar ? this.game.getModel(busyCar.modelId) : null;
+
+            html += `
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div style="font-size:16px; font-weight:700;">${st.icon} ${st.name}</div>
+                            <div style="font-size:12px; color:var(--text-muted);">
+                                ${t('shop_level')}: <strong>${shop.level}</strong> • Süre: ${this.game.getWorkshopDuration(st.key)}sn
+                            </div>
+                        </div>
+                        ${shop.level < 10 ? `
+                            <button class="btn btn-primary btn-sm" style="width:auto;" onclick="window.game.upgradeWorkshop('${st.key}')">
+                                ⬆️ ${formatNumber(upgCost)} ₺
+                            </button>
+                        ` : `<span style="font-size:12px; font-weight:700; color:var(--success);">${t('max_level')}</span>`}
+                    </div>
+
+                    ${busyCar ? `
+                        <div style="background:#eff6ff; padding:10px; border-radius:12px; border:1px solid #bfdbfe;">
+                            <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
+                                <span>${t('working_on')}: ${busyModel.brand} ${busyModel.model}</span>
+                                <span id="work-rem-${st.key}">...</span>
+                            </div>
+                            <div class="progress-wrapper">
+                                <div class="progress-fill" id="work-bar-${st.key}" style="width:0%"></div>
+                            </div>
+                            <button class="btn btn-purple btn-sm" onclick="window.game.finishWorkshopJobInstant('${st.key}')">
+                                ⚡ ${t('finish_now')} (1 💎)
+                            </button>
+                        </div>
+                    ` : `
+                        <div style="display:flex; flex-direction:column; gap:6px;">
+                            ${this.renderEligibleCarsForStation(st.key, st.condKey)}
+                        </div>
+                    `}
+                </div>
+            `;
+        });
+
+        setTimeout(() => this.updateWorkshopProgressBars(), 10);
+        return html;
+    }
+
+    renderEligibleCarsForStation(stationKey, condKey) {
+        const eligible = this.game.state.garage.filter(c => c.status !== 'workshop' && c.status !== 'sold' && c[condKey] < 100);
+        if (eligible.length === 0) {
+            return `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:8px; background:#f8fafc; border-radius:10px;">
+                ${t('station_no_eligible')}
+            </div>`;
+        }
+        return eligible.map(car => {
+            const model = this.game.getModel(car.modelId);
+            const cost = this.game.getWorkshopActionCost(car, stationKey);
+            return `
+                <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; padding:8px 10px; border-radius:10px; border:1px solid #e2e8f0;">
+                    <div>
+                        <div style="font-size:13px; font-weight:700;">${model.brand} ${model.model}</div>
+                        <div style="font-size:11px; color:var(--text-muted);">Mevcut Durum: %${car[condKey]} → %100</div>
+                    </div>
+                    <button class="btn btn-warning btn-sm" style="width:auto;" onclick="window.game.startWorkshopJob('${car.uid}', '${stationKey}')">
+                        Başlat (${formatNumber(cost)} ₺)
+                    </button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    updateWorkshopProgressBars() {
+        const now = Date.now();
+        for (const [type, shop] of Object.entries(this.game.state.workshops)) {
+            if (shop.busyCarId) {
+                const remMs = Math.max(0, shop.endTime - now);
+                const totalMs = shop.totalDuration * 1000;
+                const pct = Math.min(100, Math.max(0, ((totalMs - remMs) / totalMs) * 100));
+                const barEl = document.getElementById(`work-bar-${type}`);
+                const txtEl = document.getElementById(`work-rem-${type}`);
+                if (barEl) barEl.style.width = `${pct}%`;
+                if (txtEl) txtEl.textContent = `${Math.ceil(remMs / 1000)}s`;
+            }
+        }
+    }
+
+    // 4. PERSONEL SEKMESİ
+    renderStaff() {
+        const s = this.game.state;
+        let html = `
+            <div class="section-header">
+                <div class="section-title">👔 ${t('staff_title')}</div>
+            </div>
+        `;
+
+        GAME_CONFIG.STAFF.forEach(st => {
+            const lvl = s.staff[st.id] || 0;
+            const cost = this.game.getStaffCost(st.id);
+            html += `
+                <div class="card">
+                    <div style="display:flex; gap:12px; align-items:center; margin-bottom:10px;">
+                        <div style="font-size:40px; background:#eff6ff; width:64px; height:64px; border-radius:16px; display:flex; align-items:center; justify-content:center;">
+                            ${st.icon}
+                        </div>
+                        <div style="flex:1;">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span style="font-size:17px; font-weight:700;">${t(`staff_${st.id}_name`)}</span>
+                                <span style="background:#dbeafe; color:#1e40af; padding:2px 8px; border-radius:8px; font-size:12px; font-weight:700;">
+                                    Sv. ${lvl}/${st.maxLevel}
+                                </span>
+                            </div>
+                            <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">${t(`staff_${st.id}_desc`)}</p>
+                        </div>
+                    </div>
+                    ${lvl < st.maxLevel ? `
+                        <button class="btn btn-primary" onclick="window.game.upgradeStaff('${st.id}')">
+                            ${lvl === 0 ? t('hire') : t('upgrade')} (${formatNumber(cost)} ₺)
+                        </button>
+                    ` : `<button class="btn btn-success" disabled>${t('max_level')}</button>`}
+                </div>
+            `;
+        });
+
+        return html;
+    }
+
+    // 5. GÖREVLER SEKMESİ
+    renderQuests() {
+        const s = this.game.state;
+        let html = `
+            <div class="section-header">
+                <div class="section-title">📋 ${t('daily_quests')}</div>
+            </div>
+        `;
+
+        s.dailyQuests.forEach(q => {
+            const cur = Math.min(q.target, s.stats[q.statKey] || 0);
+            const done = cur >= q.target;
+            html += `
+                <div class="card" style="padding:12px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span style="font-weight:700; font-size:14px;">${q.title}</span>
+                        <span style="font-size:12px; font-weight:700; color:var(--primary);">${cur}/${q.target}</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:12px; color:var(--success); font-weight:700;">
+                            Ödül: ${formatNumber(q.rewardMoney)} ₺ + ${q.rewardGems} 💎
+                        </span>
+                        ${q.claimed ? `<span style="font-size:12px; color:var(--text-muted);">✅ ${t('completed')}</span>` : `
+                            <button class="btn btn-success btn-sm" style="width:auto;" ${!done ? 'disabled' : ''} onclick="window.game.claimDailyQuest('${q.id}')">
+                                ${t('claim_reward')}
+                            </button>
+                        `}
+                    </div>
+                </div>
+            `;
+        });
+
+        html += `<div class="section-title" style="margin:16px 0 10px;">🏆 ${t('main_goals')}</div>`;
+
+        MAIN_GOALS.forEach(g => {
+            const claimed = s.claimedMainGoals.includes(g.id);
+            const rawVal = g.statKey === 'level' ? s.level : (s.stats[g.statKey] || 0);
+            const cur = Math.min(g.target, rawVal);
+            const done = cur >= g.target;
+
+            html += `
+                <div class="card" style="padding:12px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span style="font-weight:700; font-size:14px;">${g.title}</span>
+                        <span style="font-size:12px; font-weight:700; color:var(--purple);">${formatNumber(cur)}/${formatNumber(g.target)}</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:12px; color:var(--success); font-weight:700;">
+                            Ödül: ${formatNumber(g.rewardMoney)} ₺ + ${g.rewardGems} 💎
+                        </span>
+                        ${claimed ? `<span style="font-size:12px; color:var(--text-muted);">✅ ${t('completed')}</span>` : `
+                            <button class="btn btn-purple btn-sm" style="width:auto;" ${!done ? 'disabled' : ''} onclick="window.game.claimMainGoal('${g.id}')">
+                                ${t('claim_reward')}
+                            </button>
+                        `}
+                    </div>
+                </div>
+            `;
+        });
+
+        return html;
+    }
+
+    // 6. MAĞAZA & İKİ AŞAMALI SIFIRLAMA SEKMESİ
+    renderShop() {
+        const s = this.game.state;
+        return `
+            <div class="section-header">
+                <div class="section-title">🏪 ${t('shop_title')}</div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom:8px;">💎 Elmas & Nakit Paketleri</h3>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                    <button class="btn btn-success btn-sm" onclick="window.ui.buyCashWithGems(10, 25000)">
+                        25K ₺ (10 💎)
+                    </button>
+                    <button class="btn btn-success btn-sm" onclick="window.ui.buyCashWithGems(35, 120000)">
+                        120K ₺ (35 💎)
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom:8px;">📊 Galeri İstatistikleri</h3>
+                <div style="font-size:14px; color:var(--text-muted); display:flex; flex-direction:column; gap:6px;">
+                    <div>Toplam Satılan Araç: <strong style="color:var(--text-main);">${s.stats.totalSold}</strong></div>
+                    <div>Toplam Ciro: <strong style="color:var(--success);">${formatNumber(s.stats.totalEarned)} ₺</strong></div>
+                    <div>Kayıt Versiyonu: <strong>v${GAME_CONFIG.SAVE_VERSION}.0</strong></div>
+                </div>
+            </div>
+
+            <div class="card" style="border-color:#fecaca;">
+                <button class="btn btn-primary" style="margin-bottom:8px;" onclick="SaveManager.save(window.game.state); window.ui.showToast(t('saved_game'), 'success');">
+                    💾 Manuel Kaydet
+                </button>
+                <button class="btn btn-danger" onclick="window.ui.confirmResetStep1()">
+                    🗑️ ${t('reset_save')}
+                </button>
+            </div>
+        `;
+    }
+
+    buyCashWithGems(gemCost, cashAmount) {
+        if (this.game.state.gems < gemCost) {
+            sfx.playError();
+            this.showToast(t('not_enough_gems'), 'danger');
+            return;
+        }
+        this.game.state.gems -= gemCost;
+        this.game.state.money += cashAmount;
+        sfx.playCoin();
+        this.showToast(`+${formatNumber(cashAmount)} ₺ kasaya eklendi!`, 'success');
+        this.render();
+    }
+
+    confirmResetStep1() {
+        sfx.playClick();
+        this.openModal(`
+            <div style="text-align:center;">
+                <div style="font-size:44px; margin-bottom:8px;">⚠️</div>
+                <h3 style="margin-bottom:8px;">${t('reset_step1_title')}</h3>
+                <p style="color:var(--text-muted); font-size:14px; margin-bottom:18px;">${t('reset_step1_msg')}</p>
+                <div class="btn-group">
+                    <button class="btn btn-warning" onclick="window.ui.confirmResetStep2()">${t('confirm_continue')}</button>
+                    <button class="btn btn-primary" onclick="window.ui.closeModal()">${t('confirm_no')}</button>
+                </div>
+            </div>
+        `);
+    }
+
+    confirmResetStep2() {
+        sfx.playError();
+        this.openModal(`
+            <div style="text-align:center;">
+                <div style="font-size:46px; margin-bottom:8px;">🚨</div>
+                <h3 style="color:var(--danger); margin-bottom:8px;">${t('reset_step2_title')}</h3>
+                <p style="color:var(--text-muted); font-size:14px; margin-bottom:18px;">${t('reset_step2_msg')}</p>
+                <div class="btn-group">
+                    <button class="btn btn-danger" onclick="SaveManager.reset(); location.reload();">${t('confirm_final_yes')}</button>
+                    <button class="btn btn-primary" onclick="window.ui.closeModal()">${t('confirm_no')}</button>
+                </div>
+            </div>
+        `);
+    }
+
+    // PAZARLIK MİNİ OYUNU MODALI
+    openNegotiationModal(car) {
+        const model = this.game.getModel(car.modelId);
+        const cust = car.customer;
+        const estVal = this.game.calculateCarValue(car);
+        const patienceColor = cust.patience > 60 ? '#10b981' : cust.patience > 30 ? '#f59e0b' : '#ef4444';
+
+        this.openModal(`
+            <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <h3 style="font-size:19px;">🤝 ${t('nego_title')}</h3>
+                    <button style="background:none; border:none; font-size:20px; cursor:pointer;" onclick="window.ui.closeModal()">✖️</button>
+                </div>
+
+                <div style="background:#f8fafc; padding:12px; border-radius:14px; border:2px solid #e2e8f0; margin-bottom:12px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-weight:700; font-size:16px;">${cust.emoji || '🙋‍♂️'} ${cust.name}</span>
+                        <span style="font-size:12px; background:#fef3c7; color:#92400e; padding:3px 8px; border-radius:8px; font-weight:700;">
+                            ${t('nego_fav_class')}: ${t('class_' + cust.favClass)}
+                        </span>
+                    </div>
+                    <div style="margin-top:8px; font-size:12px; color:var(--text-muted);">${t('nego_patience')} (%${cust.patience})</div>
+                    <div class="patience-bar">
+                        <div class="patience-fill" style="width:${cust.patience}%; background:${patienceColor};"></div>
+                    </div>
+                </div>
+
+                <div style="text-align:center; margin-bottom:14px;">
+                    <div style="font-size:14px; color:var(--text-muted);">${model.brand} ${model.model} (Değer: ${formatNumber(estVal)} ₺)</div>
+                    <div style="font-size:13px; color:var(--text-muted); margin-top:6px;">${t('nego_offer')}</div>
+                    <div style="font-size:30px; font-weight:800; color:var(--success);">${formatNumber(cust.offer)} ₺</div>
+                    <div style="font-size:12px; color:${cust.offer >= car.boughtPrice ? '#10b981' : '#ef4444'};">
+                        Net Kâr: ${cust.offer >= car.boughtPrice ? '+' : ''}${formatNumber(cust.offer - car.boughtPrice)} ₺
+                    </div>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    <button class="btn btn-success" onclick="window.game.handleNegotiationAction('accept')">
+                        ✅ ${t('nego_accept')} (${formatNumber(cust.offer)} ₺)
+                    </button>
+                    <button class="btn btn-warning" onclick="window.game.handleNegotiationAction('counter')">
+                        💬 ${t('nego_counter')} (${formatNumber(Math.floor(cust.offer * 1.12))} ₺)
+                    </button>
+                    <button class="btn btn-danger btn-sm" onclick="window.game.handleNegotiationAction('reject')">
+                        ❌ ${t('nego_reject')}
+                    </button>
+                </div>
+            </div>
+        `);
+    }
+}
+
+/* ==========================================================================
+   OYUN BAŞLATMA VE ANA DÖNGÜLER
+   ========================================================================== */
+window.SaveManager = SaveManager;
+window.t = t;
+
+window.onload = () => {
+    const game = new GameEngine();
+    const ui = new UIManager(game);
+    window.game = game;
+    window.ui = ui;
+
+    ui.render();
+
+    setInterval(() => {
+        game.tick();
+    }, 1000);
+
+    setInterval(() => {
+        SaveManager.save(game.state);
+    }, GAME_CONFIG.AUTO_SAVE_INTERVAL_MS);
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+            SaveManager.save(game.state);
+        }
+    });
+};
+</script>
+</body>
+</html>
